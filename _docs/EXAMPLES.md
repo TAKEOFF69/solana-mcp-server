@@ -275,6 +275,33 @@ User: "Simulate this transaction before sending it"
 }
 ```
 
+### Codex MCP Integration
+
+Build the release binary and register the server with Codex over stdio:
+
+```bash
+cargo build --release
+codex mcp add solana \
+  --env SOLANA_RPC_URL=https://api.mainnet-beta.solana.com \
+  --env SOLANA_COMMITMENT=confirmed \
+  -- /absolute/path/to/solana-mcp-server stdio
+```
+
+For manual configuration, add the server to Codex's `config.toml`:
+
+```toml
+[mcp_servers.solana]
+command = "/absolute/path/to/solana-mcp-server"
+args = ["stdio"]
+
+[mcp_servers.solana.env]
+SOLANA_RPC_URL = "https://api.mainnet-beta.solana.com"
+SOLANA_COMMITMENT = "confirmed"
+```
+
+Verify with `codex mcp list`. In an interactive Codex session, use `/mcp` to
+confirm the Solana MCP server is available.
+
 ### Web Application Integration
 
 **HTTP Endpoint Usage:**

@@ -17,7 +17,7 @@ This guide covers multiple deployment strategies for the Solana MCP Server, from
 ```mermaid
 graph TB
     subgraph "Development"
-        A[Local Binary] --> B[Claude Desktop]
+        A[Local Binary] --> B[Claude Desktop or Codex]
         A --> C[IDE Integration]
     end
     
@@ -59,6 +59,9 @@ mkdir -p ~/.config/claude && \
 echo '{"mcpServers":{"solana":{"command":"'$(pwd)'/solana-mcp-server","env":{"SOLANA_RPC_URL":"https://api.mainnet-beta.solana.com"}}}}' > ~/.config/claude/config.json
 ```
 
+The quick-start command above configures Claude Desktop only. It does not update
+Codex's `config.toml`.
+
 ### Manual Configuration
 
 1. **Download Binary**
@@ -86,6 +89,20 @@ chmod +x solana-mcp-server-macos-amd64
   }
 }
 ```
+
+3. **Configure Codex**
+```bash
+cargo build --release
+codex mcp add solana \
+  --env SOLANA_RPC_URL=https://api.mainnet-beta.solana.com \
+  --env SOLANA_COMMITMENT=confirmed \
+  -- /absolute/path/to/solana-mcp-server stdio
+```
+
+Use the full path to `target/release/solana-mcp-server` (or
+`target/release/solana-mcp-server.exe` on Windows). Verify with
+`codex mcp list`, then use `/mcp` inside an interactive Codex session to confirm
+the Solana MCP server is connected.
 
 ## HTTP Endpoint Deployment
 

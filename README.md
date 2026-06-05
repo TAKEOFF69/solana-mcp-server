@@ -57,6 +57,10 @@ chmod +x install.sh
 
 After installation, restart Claude Desktop and start querying Solana data directly!
 
+Note: this installer configures Claude Desktop only. It writes Claude Desktop
+configuration and does not update Codex's `config.toml`; use the Codex MCP setup
+below for Codex CLI, IDE, or app sessions.
+
 ## Manual Installation (Advanced)
 
 ### Using Pre-built Binaries
@@ -87,6 +91,36 @@ cargo build --release
 ```
 
 Then configure Claude Desktop with the path to `target/release/solana-mcp-server`.
+
+### Codex MCP Setup
+
+Build the release binary and add it to Codex as a stdio MCP server:
+
+```bash
+cargo build --release
+codex mcp add solana \
+  --env SOLANA_RPC_URL=https://api.mainnet-beta.solana.com \
+  --env SOLANA_COMMITMENT=confirmed \
+  -- /absolute/path/to/solana-mcp-server stdio
+```
+
+Replace `/absolute/path/to/solana-mcp-server` with the full path to
+`target/release/solana-mcp-server` (or `target/release/solana-mcp-server.exe` on
+Windows). To manage the configuration manually, add the server to Codex's
+`config.toml`:
+
+```toml
+[mcp_servers.solana]
+command = "/absolute/path/to/solana-mcp-server"
+args = ["stdio"]
+
+[mcp_servers.solana.env]
+SOLANA_RPC_URL = "https://api.mainnet-beta.solana.com"
+SOLANA_COMMITMENT = "confirmed"
+```
+
+Verify the server is registered with `codex mcp list`. In an interactive Codex
+session, use `/mcp` to confirm the Solana MCP server is available.
 
 ## Quick Deployment
 

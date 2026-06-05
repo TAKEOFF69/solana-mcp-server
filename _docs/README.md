@@ -34,7 +34,7 @@ The Solana MCP Server is a comprehensive Model Context Protocol implementation t
 - Parallel execution with result aggregation
 
 ### 🛠️ Flexible Deployment
-- Local development with Claude Desktop
+- Local development with Claude Desktop or Codex stdio MCP
 - HTTP endpoint deployment
 - Serverless functions (AWS Lambda, Vercel, Google Cloud)
 - Container orchestration (Docker, Kubernetes)
@@ -96,6 +96,23 @@ chmod +x solana-mcp-server && \
 mkdir -p ~/.config/claude && \
 echo '{"mcpServers":{"solana":{"command":"'$(pwd)'/solana-mcp-server","env":{"SOLANA_RPC_URL":"https://api.mainnet-beta.solana.com"}}}}' > ~/.config/claude/config.json
 ```
+
+The quick installation command configures Claude Desktop only. For Codex, build
+the release binary and register it as a stdio MCP server:
+
+```bash
+cargo build --release
+codex mcp add solana \
+  --env SOLANA_RPC_URL=https://api.mainnet-beta.solana.com \
+  --env SOLANA_COMMITMENT=confirmed \
+  -- /absolute/path/to/solana-mcp-server stdio
+```
+
+Replace `/absolute/path/to/solana-mcp-server` with the full path to the release
+binary. Verify the registration with `codex mcp list`; in an interactive Codex
+session, use `/mcp` to confirm the server is available. See the
+[Configuration Guide](./CONFIGURATION.md) for the equivalent `config.toml`
+format.
 
 ### 2. Basic Usage
 Once configured, you can interact through natural language:

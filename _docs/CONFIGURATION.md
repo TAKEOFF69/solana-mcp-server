@@ -148,6 +148,44 @@ export CONNECTION_POOL_SIZE="10"
 export CONNECTION_TIMEOUT_MS="5000"
 ```
 
+## Codex MCP Client Configuration
+
+Codex reads MCP server definitions from `config.toml`, typically
+`~/.codex/config.toml`, or a project-scoped `.codex/config.toml` in trusted
+projects. This is separate from this server's `config.json` and from the Claude
+Desktop JSON configuration.
+
+Build the release binary before registering it:
+
+```bash
+cargo build --release
+codex mcp add solana \
+  --env SOLANA_RPC_URL=https://api.mainnet-beta.solana.com \
+  --env SOLANA_COMMITMENT=confirmed \
+  -- /absolute/path/to/solana-mcp-server stdio
+```
+
+Replace `/absolute/path/to/solana-mcp-server` with the full path to the release
+binary, for example `target/release/solana-mcp-server` after building from
+source. On Windows, the binary is `target/release/solana-mcp-server.exe`.
+
+To edit Codex configuration manually, add:
+
+```toml
+[mcp_servers.solana]
+command = "/absolute/path/to/solana-mcp-server"
+args = ["stdio"]
+
+[mcp_servers.solana.env]
+SOLANA_RPC_URL = "https://api.mainnet-beta.solana.com"
+SOLANA_COMMITMENT = "confirmed"
+```
+
+The existing installer remains Claude Desktop-only; it does not merge or update
+Codex TOML configuration. After configuration, run `codex mcp list` to verify
+the server is registered. In an interactive Codex session, use `/mcp` to confirm
+the server is available.
+
 ## Network Management
 
 ### Adding New Networks
